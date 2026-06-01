@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Baba Finanças</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  ::-webkit-scrollbar{width:5px;}
+  ::-webkit-scrollbar-thumb{background:#22c55e33;border-radius:3px;}
+  body{min-height:100vh;background:#0a0f1c;font-family:'Sora',sans-serif;color:#e8edf5;display:flex;flex-direction:column;max-width:500px;margin:0 auto;}
+
+  .btn-green{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s;font-family:inherit;}
+  .btn-green:hover{transform:translateY(-1px);box-shadow:0 6px 20px #22c55e44;}
+  .btn-red{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s;font-family:inherit;}
+  .btn-red:hover{transform:translateY(-1px);}
+  .btn-ghost{background:transparent;color:#94a3b8;border:1px solid #1f2d3d;border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;transition:all .15s;font-family:inherit;}
+  .btn-ghost:hover{border-color:#22c55e;color:#22c55e;}
+  .btn-ico{background:transparent;color:#475569;border:none;cursor:pointer;font-size:15px;padding:4px 8px;transition:color .15s;}
+  .btn-ico:hover{color:#f87171;}
+  .btn-nav{background:#111827;border:1px solid #1f2d3d;border-radius:8px;color:#94a3b8;font-size:18px;padding:6px 12px;cursor:pointer;transition:all .15s;font-family:inherit;}
+  .btn-nav:hover{border-color:#22c55e;color:#22c55e;}
+
+  input,select{background:#0a0f1c;border:1px solid #1f2d3d;color:#e8edf5;border-radius:10px;padding:10px 14px;font-size:15px;width:100%;outline:none;font-family:inherit;transition:border-color .2s;}
+  input:focus,select:focus{border-color:#22c55e;}
+  input::placeholder{color:#475569;}
+  label{font-size:11px;color:#64748b;margin-bottom:5px;display:block;font-weight:700;letter-spacing:.8px;text-transform:uppercase;}
+
+  .modal-bg{position:fixed;inset:0;background:#00000099;z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+  .modal{background:#111827;border:1px solid #1f2d3d;border-radius:20px 20px 0 0;padding:24px 20px 36px;width:100%;max-width:500px;box-shadow:0 -20px 60px #00000080;animation:slideUp .25s ease;max-height:90vh;overflow-y:auto;}
+  @keyframes slideUp{from{transform:translateY(40px);opacity:0;}}
+
+  .chip-verde{background:#14532d44;color:#4ade80;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;}
+  .chip-vermelho{background:#7f1d1d44;color:#f87171;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;}
+  .chip-amarelo{background:#78350f44;color:#fbbf24;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;}
+
+  .tab-nav{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid #1f2d3d;background:#0d1424;}
+  .tab-btn{flex:1;background:transparent;border:none;color:#64748b;padding:8px 4px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .2s;}
+  .tab-btn .ico{font-size:18px;}
+  .tab-btn.active{background:#1a2740;color:#22c55e;}
+
+  .row{display:flex;align-items:center;gap:10px;background:#111827;border:1px solid #1f2d3d;border-radius:12px;padding:11px 12px;margin-bottom:7px;transition:border-color .2s;}
+  .row:hover{border-color:#22c55e22;}
+  .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#22c55e33,#16a34a22);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#22c55e;flex-shrink:0;}
+  .avatar.red{background:linear-gradient(135deg,#ef444433,#b91c1c22);color:#f87171;}
+
+  .stat-box{background:#111827;border:1px solid #1f2d3d;border-radius:14px;padding:14px;}
+  .section-title{font-size:15px;font-weight:800;margin-bottom:10px;color:#f1f5f9;}
+  .empty{text-align:center;padding:36px 20px;color:#475569;}
+  .empty .ico{font-size:40px;margin-bottom:10px;}
+
+  .tipo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+  .tipo-card{padding:12px 10px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:4px;background:#0a0f1c;}
+  .tipo-card.sel{transform:scale(1.04);}
+
+  .fab-area{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:500px;background:#0d1424;border-top:1px solid #1f2d3d;padding:10px 12px 18px;display:flex;gap:8px;}
+
+  .mes-nav{display:flex;align-items:center;justify-content:space-between;background:#111827;border:1px solid #1f2d3d;border-radius:14px;padding:10px 14px;margin-bottom:14px;}
+  .mes-label{text-align:center;flex:1;}
+
+  .saldo-card{border-radius:16px;padding:18px;margin-bottom:12px;text-align:center;}
+
+  .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#111827;border:1px solid #22c55e;color:#4ade80;padding:11px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:200;white-space:nowrap;box-shadow:0 8px 30px #00000066;animation:fadeUp .3s ease;}
+  .toast.err{border-color:#f87171;color:#f87171;}
+  @keyframes fadeUp{from{opacity:0;transform:translateX(-50%) translateY(10px);}}
+
+  .ano-select{background:#111827;border:1px solid #1f2d3d;color:#e8edf5;border-radius:8px;padding:4px 8px;font-size:14px;font-weight:700;font-family:inherit;outline:none;cursor:pointer;}
+
+  #app{display:flex;flex-direction:column;min-height:100vh;}
+  #header{padding:16px 14px 10px;background:#0d1424;border-bottom:1px solid #1f2d3d;}
+  #mes-wrap{padding:12px 14px 0;background:#0a0f1c;}
+  #content{flex:1;overflow-y:auto;padding:10px 14px 110px;}
+  .hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:10px;color:#22c55e;font-weight:700;letter-spacing:2px;text-transform:uppercase;">Gestão Financeira</div>
+        <div id="headerNome" style="font-size:19px;font-weight:800;margin-top:1px;">Meu Baba ⚽</div>
+      </div>
+      <button class="btn-ghost" style="font-size:16px;padding:6px 10px;" onclick="openConfig()">⚙️</button>
+    </div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" id="tab-resumo" onclick="setAba('resumo')"><span class="ico">📊</span><span>Resumo</span></button>
+    <button class="tab-btn" id="tab-extrato" onclick="setAba('extrato')"><span class="ico">💸</span><span>Extrato</span></button>
+    <button class="tab-btn" id="tab-jogadores" onclick="setAba('jogadores')"><span class="ico">👥</span><span>Jogadores</span></button>
+  </div>
+
+  <div id="mes-wrap">
+    <div class="mes-nav">
+      <button class="btn-nav" onclick="mesAnterior()">‹</button>
+      <div class="mes-label">
+        <div id="mesLabel" style="font-weight:800;font-size:16px;"></div>
+        <select class="ano-select" id="anoSelect" onchange="setAno(parseInt(this.value))"></select>
+      </div>
+      <button class="btn-nav" onclick="mesSeguinte()">›</button>
+    </div>
+  </div>
+
+  <div id="content"></div>
+
+  <div class="fab-area">
+    <button class="btn-green" style="flex:2;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="openEntradaOpcao()">↑ Entrada</button>
+    <button class="btn-red" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="openSaida()">↓ Saída</button>
+  </div>
+</div>
+
+<!-- MODAL CONTAINER -->
+<div id="modalBg" class="modal-bg hidden" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toastEl" class="toast hidden"></div>
+
+<script>
+const STORAGE_KEY = "baba-financas-v4";
+const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const TIPOS_ENTRADA = [
+  { id:"geral",          label:"Entrada Geral",       emoji:"💚", cor:"#22c55e" },
+  { id:"cartao_amarelo", label:"Cartão Amarelo",       emoji:"🟡", cor:"#eab308" },
+  { id:"cartao_vermelho",label:"Cartão Vermelho",      emoji:"🔴", cor:"#ef4444" },
+  { id:"sobra",          label:"Sobra do mês anterior",emoji:"🔄", cor:"#818cf8" },
+];
+
+const initialState = {
+  jogadores:[],
+  transacoesPorMes:{},
+  config:{ nomeGrupo:"Meu Baba", valorAmarelo:5, valorVermelho:10, valorMensalidade:25 },
+};
+
+// ── STATE ────────────────────────────────────────────────
+let data = loadData();
+let aba  = "resumo";
+const agora = new Date();
+let ano  = agora.getFullYear();
+let mes  = agora.getMonth();
+let form = {};
+let toastTimer = null;
+
+function loadData(){
+  try{ const r=localStorage.getItem(STORAGE_KEY); return r?JSON.parse(r):JSON.parse(JSON.stringify(initialState)); }
+  catch{ return JSON.parse(JSON.stringify(initialState)); }
+}
+function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function formatBRL(v){ return (v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
+function hoje(){ return new Date().toISOString().slice(0,10); }
+function chave(a,m){ return `${a}-${m}`; }
+
+// ── HELPERS ──────────────────────────────────────────────
+function transacoesMes(a,m){ return (data.transacoesPorMes[chave(a,m)]||[]); }
+function entradasMes(a,m){ return transacoesMes(a,m).filter(t=>t.tipo!=="saida").reduce((s,t)=>s+t.valor,0); }
+function saidasMes(a,m){ return transacoesMes(a,m).filter(t=>t.tipo==="saida").reduce((s,t)=>s+t.valor,0); }
+function saldoMes(a,m){ return entradasMes(a,m)-saidasMes(a,m); }
+function saldoJogadorMes(jid,a,m){
+  return transacoesMes(a,m).filter(t=>t.jogadorId===jid).reduce((s,t)=>t.tipo==="saida"?s-t.valor:s+t.valor,0);
+}
+function nomeJogador(id){ return data.jogadores.find(j=>j.id===id)?.nome||null; }
+function corTipo(tipo){ if(tipo==="saida")return"#f87171"; return TIPOS_ENTRADA.find(x=>x.id===tipo)?.cor||"#4ade80"; }
+function emojiTipo(tipo){ if(tipo==="saida")return"↓"; return TIPOS_ENTRADA.find(x=>x.id===tipo)?.emoji||"↑"; }
+function getMesAnt(){ if(mes===0)return{a:ano-1,m:11}; return{a:ano,m:mes-1}; }
+
+// ── TOAST ────────────────────────────────────────────────
+function showToast(msg,type="ok"){
+  const el=document.getElementById("toastEl");
+  el.textContent=msg;
+  el.className="toast"+(type==="err"?" err":"");
+  el.classList.remove("hidden");
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.add("hidden"),2600);
+}
+
+// ── MODAL ────────────────────────────────────────────────
+function openModal(html){
+  document.getElementById("modalContent").innerHTML=html;
+  document.getElementById("modalBg").classList.remove("hidden");
+}
+function closeModal(){
+  document.getElementById("modalBg").classList.add("hidden");
+  document.getElementById("modalContent").innerHTML="";
+  form={};
+}
+
+// ── NAVEGAÇÃO ────────────────────────────────────────────
+function setAba(a){
+  aba=a;
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("tab-"+a).classList.add("active");
+  render();
+}
+
+function setAno(v){
+  ano=v;
+  render();
+}
+
+function mesAnterior(){
+  if(mes===0){mes=11;ano--;}
+  else mes--;
+  render();
+}
+
+function mesSeguinte(){
+  const novoMes=mes===11?0:mes+1;
+  const novoAno=mes===11?ano+1:ano;
+  transferirSobraAuto(novoAno,novoMes,ano,mes);
+  if(mes===11){mes=0;ano++;}
+  else mes++;
+  render();
+}
+
+// ── SOBRA ────────────────────────────────────────────────
+function transferirSobraAuto(novoAno,novoMes,anoAnt,mesAnt){
+  const sobraAnterior=saldoMes(anoAnt,mesAnt);
+  if(sobraAnterior<=0)return;
+  const chaveNovo=chave(novoAno,novoMes);
+  const txNovo=data.transacoesPorMes[chaveNovo]||[];
+  if(txNovo.some(t=>t.tipo==="sobra"))return;
+  const nova={id:Date.now(),tipo:"sobra",valor:sobraAnterior,descricao:`Sobra de ${MESES[mesAnt]}/${anoAnt}`,data:hoje(),jogadorId:null};
+  const prev=data.transacoesPorMes[chaveNovo]||[];
+  data.transacoesPorMes={...data.transacoesPorMes,[chaveNovo]:[...prev,nova]};
+  saveData();
+  showToast(`🔄 Sobra de ${formatBRL(sobraAnterior)} transferida automaticamente!`);
+}
+
+function transferirSobra(){
+  const{a,m}=getMesAnt();
+  const sobra=saldoMes(a,m);
+  if(sobra<=0)return showToast("Mês anterior não tem saldo positivo!","err");
+  const txMes=transacoesMes(ano,mes);
+  if(txMes.some(t=>t.tipo==="sobra"))return showToast("Sobra já foi transferida neste mês!","err");
+  const nova={id:Date.now(),tipo:"sobra",valor:sobra,descricao:`Sobra de ${MESES[m]}/${a}`,data:hoje(),jogadorId:null};
+  const chAtual=chave(ano,mes);
+  const prev=data.transacoesPorMes[chAtual]||[];
+  data.transacoesPorMes={...data.transacoesPorMes,[chAtual]:[...prev,nova]};
+  saveData(); render();
+  showToast(`🔄 ${formatBRL(sobra)} transferidos de ${MESES[m]}!`);
+}
+
+// ── JOGADORES ────────────────────────────────────────────
+function addJogador(){
+  const nome=(document.getElementById("inputNomeJogador")?.value||"").trim();
+  if(!nome)return showToast("Informe o nome!","err");
+  if(data.jogadores.some(j=>j.nome.toLowerCase()===nome.toLowerCase()))return showToast(`"${nome}" já está cadastrado!`,"err");
+  data.jogadores=[...data.jogadores,{id:Date.now(),nome}].sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+  saveData(); closeModal(); render();
+  showToast(`${nome} adicionado!`);
+}
+
+function removerJogador(id){
+  if(!confirm("Remover jogador?"))return;
+  data.jogadores=data.jogadores.filter(j=>j.id!==id);
+  saveData(); render();
+  showToast("Jogador removido.");
+}
+
+// ── TRANSAÇÕES ───────────────────────────────────────────
+function addTransacao(){
+  const tipo=form.tipo||"geral";
+  const rawVal=document.getElementById("inputValorTx")?.value||form.valor||"";
+  const valor=parseFloat(String(rawVal).replace(",","."));
+  const descEl=document.getElementById("inputDescTx");
+  const descRaw=descEl?descEl.value:"";
+  const descricao=tipo==="cartao_amarelo"?"Cartão Amarelo":tipo==="cartao_vermelho"?"Cartão Vermelho":tipo==="sobra"?"Sobra mês anterior":tipo==="saida"?descRaw.trim():"Mensalidade";
+  if(!valor||valor<=0)return showToast("Informe um valor válido!","err");
+  if(tipo==="saida"&&!descricao)return showToast("Informe uma descrição!","err");
+  const dataEl=document.getElementById("inputDataTx");
+  const jogEl=document.getElementById("selectJogTx");
+  const nova={id:Date.now(),tipo,valor,descricao,data:dataEl?dataEl.value:hoje(),jogadorId:jogEl&&jogEl.value?parseInt(jogEl.value):null};
+  const chAtual=chave(ano,mes);
+  const prev=data.transacoesPorMes[chAtual]||[];
+  data.transacoesPorMes={...data.transacoesPorMes,[chAtual]:[...prev,nova]};
+  saveData(); closeModal(); render();
+  const t=TIPOS_ENTRADA.find(x=>x.id===tipo);
+  showToast(tipo==="saida"?"Saída registrada! 🔴":`${t?.emoji||"💚"} ${t?.label||"Entrada"} registrada!`);
+}
+
+function lancarMensalidadeTodos(){
+  const vEl=document.getElementById("inputValMensal");
+  const v=parseFloat(vEl?vEl.value:data.config.valorMensalidade)||data.config.valorMensalidade||25;
+  if(!v||v<=0)return showToast("Informe um valor válido!","err");
+  const txMes=transacoesMes(ano,mes);
+  const pendentes=data.jogadores.filter(j=>!txMes.some(t=>t.jogadorId===j.id&&t.tipo==="geral"));
+  if(pendentes.length===0)return showToast("Todos já têm mensalidade neste mês!","err");
+  const novas=pendentes.map(j=>({id:Date.now()+j.id,tipo:"geral",valor:v,descricao:"Mensalidade",data:hoje(),jogadorId:j.id}));
+  const chAtual=chave(ano,mes);
+  const prev=data.transacoesPorMes[chAtual]||[];
+  data.transacoesPorMes={...data.transacoesPorMes,[chAtual]:[...prev,...novas]};
+  saveData(); closeModal(); render();
+  showToast(`💚 ${formatBRL(v)} lançado para ${pendentes.length} jogadores!`);
+}
+
+function salvarPadraoMensal(){
+  const vEl=document.getElementById("inputValMensal");
+  const v=parseFloat(vEl?vEl.value:0);
+  if(!v)return;
+  data.config.valorMensalidade=v;
+  saveData();
+  showToast("Valor padrão salvo!");
+}
+
+function removerTransacao(id){
+  const chAtual=chave(ano,mes);
+  const prev=data.transacoesPorMes[chAtual]||[];
+  data.transacoesPorMes={...data.transacoesPorMes,[chAtual]:prev.filter(t=>t.id!==id)};
+  saveData(); render();
+  showToast("Removida.");
+}
+
+// ── CONFIG ───────────────────────────────────────────────
+function salvarConfig(){
+  const ng=document.getElementById("cfgNome")?.value;
+  const vm=parseFloat(document.getElementById("cfgMensal")?.value);
+  const va=parseFloat(document.getElementById("cfgAmarelo")?.value);
+  const vv=parseFloat(document.getElementById("cfgVermelho")?.value);
+  data.config={
+    nomeGrupo:ng||data.config.nomeGrupo,
+    valorMensalidade:vm||data.config.valorMensalidade,
+    valorAmarelo:va||data.config.valorAmarelo,
+    valorVermelho:vv||data.config.valorVermelho,
+  };
+  saveData(); closeModal(); render();
+  showToast("Salvo!");
+}
+
+function exportarBackup(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download=`baba-backup-${hoje()}.json`; a.click();
+  URL.revokeObjectURL(url);
+  showToast("Backup baixado! 💾");
+}
+
+function importarBackup(input){
+  const file=input.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const parsed=JSON.parse(ev.target.result);
+      if(!parsed.jogadores||!parsed.config)throw new Error();
+      data=parsed; saveData(); closeModal(); render();
+      showToast("Dados restaurados com sucesso! ✅");
+    }catch{ showToast("Arquivo inválido!","err"); }
+  };
+  reader.readAsText(file);
+  input.value="";
+}
+
+// ── MODAL OPENERS ────────────────────────────────────────
+function openEntradaOpcao(){
+  const txMes=transacoesMes(ano,mes);
+  openModal(`
+    <div style="font-size:18px;font-weight:800;margin-bottom:6px;">↑ Nova Entrada</div>
+    <div style="font-size:13px;color:#64748b;margin-bottom:20px;">Como deseja lançar?</div>
+    <div style="background:#0a0f1c;border:1px solid #14532d;border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer;" onclick="openMensalidadeTodos()">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:30px;">👥</span>
+        <div>
+          <div style="font-weight:800;font-size:15px;color:#4ade80;">Lançar para todos</div>
+          <div style="font-size:12px;color:#64748b;margin-top:3px;">Mensalidade de ${formatBRL(data.config.valorMensalidade)} para todos os ${data.jogadores.length} jogadores de uma vez</div>
+        </div>
+      </div>
+    </div>
+    <div style="background:#0a0f1c;border:1px solid #1f2d3d;border-radius:14px;padding:16px;margin-bottom:20px;cursor:pointer;" onclick="openTransacao('geral')">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:30px;">👤</span>
+        <div>
+          <div style="font-weight:800;font-size:15px;color:#e8edf5;">Lançar individual</div>
+          <div style="font-size:12px;color:#64748b;margin-top:3px;">Escolha o tipo e o jogador manualmente</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-ghost" style="width:100%;" onclick="closeModal()">Cancelar</button>
+  `);
+}
+
+function openMensalidadeTodos(){
+  const txMes=transacoesMes(ano,mes);
+  const listJog=data.jogadores.map(j=>{
+    const jaLancou=txMes.some(t=>t.jogadorId===j.id&&t.tipo==="geral");
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 4px;border-bottom:1px solid #1f2d3d;">
+      <span style="font-size:13px;color:#e8edf5;">${j.nome}</span>
+      <span style="font-size:12px;font-weight:700;color:${jaLancou?"#4ade80":"#f59e0b"};">${jaLancou?"✅ Já lançado":"⏳ Pendente"}</span>
+    </div>`;
+  }).join("");
+  const pendCnt=data.jogadores.filter(j=>!txMes.some(t=>t.jogadorId===j.id&&t.tipo==="geral")).length;
+  openModal(`
+    <div style="font-size:18px;font-weight:800;margin-bottom:6px;">👥 Mensalidade — Todos</div>
+    <div style="font-size:13px;color:#64748b;margin-bottom:16px;">${MESES[mes]} de ${ano}</div>
+    <div style="background:#0a0f1c;border:1px solid #1f2d3d;border-radius:12px;padding:12px;margin-bottom:14px;max-height:200px;overflow-y:auto;">
+      ${data.jogadores.length===0?'<div style="font-size:13px;color:#475569;text-align:center;padding:10px 0;">Nenhum jogador cadastrado</div>':listJog}
+    </div>
+    <div style="margin-bottom:16px;">
+      <label>Valor da mensalidade (R$)</label>
+      <div style="display:flex;gap:8px;">
+        <input type="number" min="0" step="0.01" id="inputValMensal" value="${data.config.valorMensalidade}" style="flex:1;">
+        <button onclick="salvarPadraoMensal()" style="background:#1f2d3d;border:1px solid #334155;border-radius:8px;color:#94a3b8;font-size:12px;padding:10px 12px;cursor:pointer;font-family:inherit;white-space:nowrap;font-weight:700;">💾 Padrão</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-ghost" style="flex:1;" onclick="closeModal()">Cancelar</button>
+      <button class="btn-green" style="flex:2;" onclick="lancarMensalidadeTodos()">💚 Confirmar todos (${pendCnt} pendentes)</button>
+    </div>
+  `);
+}
+
+function openSaida(){
+  form={tipo:"saida",data:hoje()};
+  openTransacao("saida");
+}
+
+function openTransacao(tipoInicial){
+  form.tipo=tipoInicial||"geral";
+  renderTransacaoModal();
+}
+
+function renderTransacaoModal(){
+  const tipo=form.tipo||"geral";
+  const isSaida=tipo==="saida";
+  const tipoGridHTML=!isSaida?`
+    <label>Tipo de entrada</label>
+    <div class="tipo-grid">
+      ${TIPOS_ENTRADA.map(te=>{
+        const preValor=te.id==="cartao_amarelo"?data.config.valorAmarelo:te.id==="cartao_vermelho"?data.config.valorVermelho:null;
+        const sel=tipo===te.id;
+        return `<button class="tipo-card${sel?" sel":""}" style="border-color:${sel?te.cor:"#1f2d3d"};color:${sel?te.cor:"#64748b"};background:${sel?te.cor+"18":"#0a0f1c"};" onclick="selectTipoEntrada('${te.id}')">
+          <span style="font-size:22px;">${te.emoji}</span>
+          <span style="font-size:11px;text-align:center;line-height:1.3;">${te.label}</span>
+          ${preValor?`<span style="font-size:10px;opacity:.8;">${formatBRL(preValor)}</span>`:""}
+        </button>`;
+      }).join("")}
+    </div>
+    ${(tipo==="cartao_amarelo"||tipo==="cartao_vermelho")?renderCartaoValor(tipo):""}
+  `:"";
+
+  const valorSimples=(tipo!=="cartao_amarelo"&&tipo!=="cartao_vermelho")?`
+    <div style="margin-bottom:10px;">
+      <label>Valor (R$)</label>
+      <input type="number" placeholder="0,00" min="0" step="0.01" id="inputValorTx" value="${form.valor||""}" autofocus>
+    </div>`:"";
+
+  const descHTML=isSaida?`
+    <div style="margin-bottom:10px;">
+      <label>Descrição</label>
+      <input placeholder="Ex: Aluguel da quadra" id="inputDescTx" value="${form.descricao||""}">
+    </div>`:"";
+
+  const jogadoresHTML=data.jogadores.length>0?`
+    <div style="margin-bottom:14px;">
+      <label>Jogador (opcional)</label>
+      <select id="selectJogTx">
+        <option value="">— Caixa geral —</option>
+        ${data.jogadores.map(j=>`<option value="${j.id}">${j.nome}</option>`).join("")}
+      </select>
+    </div>`:"";
+
+  openModal(`
+    <div style="font-size:18px;font-weight:800;margin-bottom:14px;">${isSaida?"🔴 Nova Saída":"💚 Nova Entrada"} — ${MESES[mes]}</div>
+    ${tipoGridHTML}
+    ${valorSimples}
+    ${descHTML}
+    <div style="margin-bottom:10px;">
+      <label>Data</label>
+      <input type="date" id="inputDataTx" value="${form.data||hoje()}">
+    </div>
+    ${jogadoresHTML}
+    <div style="display:flex;gap:10px;">
+      <button class="btn-ghost" style="flex:1;" onclick="closeModal()">Cancelar</button>
+      <button class="${isSaida?"btn-red":"btn-green"}" style="flex:1;" onclick="addTransacao()">Confirmar</button>
+    </div>
+  `);
+}
+
+function renderCartaoValor(tipo){
+  const padrao=tipo==="cartao_amarelo"?(data.config.valorAmarelo||5):(data.config.valorVermelho||10);
+  const cor=tipo==="cartao_amarelo"?"#eab308":"#f87171";
+  const borda=tipo==="cartao_amarelo"?"#eab30844":"#ef444444";
+  return `<div style="background:#0a0f1c;border:1px solid ${borda};border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+    <div style="font-size:12px;color:#64748b;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">
+      Valor da multa — ${tipo==="cartao_amarelo"?"🟡 Cartão Amarelo":"🔴 Cartão Vermelho"}
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input type="number" placeholder="0,00" min="0" step="0.01" id="inputValorTx" value="${form.valor||padrao}" style="flex:1;">
+      <button onclick="salvarPadraoCartao('${tipo}')" style="background:#1f2d3d;border:1px solid #334155;border-radius:8px;color:#94a3b8;font-size:12px;padding:10px 12px;cursor:pointer;font-family:inherit;white-space:nowrap;font-weight:700;">💾 Salvar padrão</button>
+    </div>
+    <div style="font-size:11px;color:#475569;margin-top:6px;">Padrão atual: ${formatBRL(padrao)}</div>
+  </div>`;
+}
+
+function selectTipoEntrada(tipoId){
+  const preValor=tipoId==="cartao_amarelo"?data.config.valorAmarelo:tipoId==="cartao_vermelho"?data.config.valorVermelho:null;
+  form.tipo=tipoId;
+  if(preValor!=null)form.valor=String(preValor);
+  renderTransacaoModal();
+}
+
+function salvarPadraoCartao(tipo){
+  const v=parseFloat(document.getElementById("inputValorTx")?.value||0);
+  if(!v)return;
+  if(tipo==="cartao_amarelo")data.config.valorAmarelo=v;
+  else data.config.valorVermelho=v;
+  saveData();
+  showToast("Valor padrão salvo!");
+}
+
+function openConfig(){
+  openModal(`
+    <div style="font-size:18px;font-weight:800;margin-bottom:16px;">⚙️ Configurações</div>
+    <div style="margin-bottom:12px;">
+      <label>Nome do grupo</label>
+      <input id="cfgNome" placeholder="Ex: Baba da Galera" value="${data.config.nomeGrupo||""}">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>💚 Valor padrão — Mensalidade (R$)</label>
+      <input type="number" id="cfgMensal" min="0" step="0.01" value="${data.config.valorMensalidade||""}" placeholder="Ex: 25,00">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>🟡 Valor padrão — Cartão Amarelo (R$)</label>
+      <input type="number" id="cfgAmarelo" min="0" step="0.01" value="${data.config.valorAmarelo||""}" placeholder="Ex: 5,00">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label>🔴 Valor padrão — Cartão Vermelho (R$)</label>
+      <input type="number" id="cfgVermelho" min="0" step="0.01" value="${data.config.valorVermelho||""}" placeholder="Ex: 10,00">
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+      <button class="btn-ghost" style="flex:1;" onclick="closeModal()">Cancelar</button>
+      <button class="btn-green" style="flex:1;" onclick="salvarConfig()">Salvar</button>
+    </div>
+    <div style="border-top:1px solid #1f2d3d;padding-top:16px;">
+      <div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;">💾 Backup dos dados</div>
+      <button class="btn-ghost" style="width:100%;margin-bottom:10px;color:#818cf8;border-color:#818cf844;" onclick="exportarBackup()">📥 Exportar backup</button>
+      <label style="display:block;background:transparent;border:1px solid #1f2d3d;border-radius:10px;padding:9px 14px;font-size:14px;color:#94a3b8;text-align:center;cursor:pointer;font-weight:700;text-transform:none;letter-spacing:0;">
+        📤 Importar backup
+        <input type="file" accept=".json" style="display:none;" onchange="importarBackup(this)">
+      </label>
+      <div style="font-size:11px;color:#475569;margin-top:8px;text-align:center;">Exporte antes de atualizar o app para não perder dados</div>
+    </div>
+  `);
+}
+
+function openPrestacao(){
+  renderPrestacao("resumo");
+}
+
+function renderPrestacao(abaPC){
+  const txMes=transacoesMes(ano,mes);
+  const totalEntradas=txMes.filter(t=>t.tipo!=="saida").reduce((s,t)=>s+t.valor,0);
+  const totalSaidas=txMes.filter(t=>t.tipo==="saida").reduce((s,t)=>s+t.valor,0);
+  const saldoAtual=totalEntradas-totalSaidas;
+
+  const mensalidadeVal=txMes.filter(t=>t.tipo==="geral").reduce((s,t)=>s+t.valor,0);
+  const amarelo=txMes.filter(t=>t.tipo==="cartao_amarelo").reduce((s,t)=>s+t.valor,0);
+  const vermelho=txMes.filter(t=>t.tipo==="cartao_vermelho").reduce((s,t)=>s+t.valor,0);
+  const sobra=txMes.filter(t=>t.tipo==="sobra").reduce((s,t)=>s+t.valor,0);
+  const padAmarelo=data.config.valorAmarelo||5;
+  const padVermelho=data.config.valorVermelho||10;
+  const qtdAmarelo=amarelo>0?Math.round(amarelo/padAmarelo):0;
+  const qtdVermelho=vermelho>0?Math.round(vermelho/padVermelho):0;
+  const qtdMensal=txMes.filter(t=>t.tipo==="geral").length;
+  const saidas=txMes.filter(t=>t.tipo==="saida");
+
+  const abaResumoHTML=`
+    <div style="background:#0a0f1c;border:1px solid #1f2d3d;border-radius:12px;padding:12px 14px;margin-bottom:10px;">
+      <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;">💰 Entradas</div>
+      ${mensalidadeVal>0?`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #1f2d3d;">
+        <div><div style="font-size:13px;color:#e8edf5;font-weight:700;">💚 Mensalidades do mês de ${MESES[mes]}</div><div style="font-size:11px;color:#64748b;margin-top:1px;">${qtdMensal} lançamento${qtdMensal!==1?"s":""}</div></div>
+        <span style="font-size:14px;font-weight:800;color:#4ade80;">+ ${formatBRL(mensalidadeVal)}</span>
+      </div>`:""}
+      ${amarelo>0?`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #1f2d3d;">
+        <div><div style="font-size:13px;color:#e8edf5;font-weight:700;">🟡 ${qtdAmarelo===1?"Cartão Amarelo":"Cartões Amarelos"}</div><div style="font-size:11px;color:#64748b;margin-top:1px;">${qtdAmarelo} ${qtdAmarelo===1?"cartão":"cartões"}</div></div>
+        <span style="font-size:14px;font-weight:800;color:#eab308;">+ ${formatBRL(amarelo)}</span>
+      </div>`:""}
+      ${vermelho>0?`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #1f2d3d;">
+        <div><div style="font-size:13px;color:#e8edf5;font-weight:700;">🔴 ${qtdVermelho===1?"Cartão Vermelho":"Cartões Vermelhos"}</div><div style="font-size:11px;color:#64748b;margin-top:1px;">${qtdVermelho} ${qtdVermelho===1?"cartão":"cartões"}</div></div>
+        <span style="font-size:14px;font-weight:800;color:#ef4444;">+ ${formatBRL(vermelho)}</span>
+      </div>`:""}
+      ${sobra>0?`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #1f2d3d;">
+        <div><div style="font-size:13px;color:#e8edf5;font-weight:700;">🔄 Sobra do mês anterior</div></div>
+        <span style="font-size:14px;font-weight:800;color:#818cf8;">+ ${formatBRL(sobra)}</span>
+      </div>`:""}
+      ${mensalidadeVal===0&&amarelo===0&&vermelho===0&&sobra===0?`<div style="font-size:13px;color:#475569;text-align:center;padding:8px 0;">Nenhuma entrada neste mês</div>`:""}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <span style="font-size:13px;font-weight:700;color:#e8edf5;">Total entradas</span>
+        <span style="font-size:15px;font-weight:800;color:#4ade80;">${formatBRL(totalEntradas)}</span>
+      </div>
+    </div>
+    ${totalSaidas>0?`<div style="background:#0a0f1c;border:1px solid #1f2d3d;border-radius:12px;padding:12px 14px;margin-bottom:10px;">
+      <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">🔴 Saídas</div>
+      ${saidas.map(t=>`<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:#94a3b8;">${t.descricao}</span><span style="font-size:13px;font-weight:700;color:#f87171;">- ${formatBRL(t.valor)}</span></div>`).join("")}
+      <div style="border-top:1px solid #1f2d3d;margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;">
+        <span style="font-size:13px;font-weight:700;color:#e8edf5;">Total saídas</span>
+        <span style="font-size:13px;font-weight:800;color:#f87171;">- ${formatBRL(totalSaidas)}</span>
+      </div>
+    </div>`:""}
+    <div style="background:${saldoAtual>=0?"#14532d33":"#7f1d1d33"};border:1px solid ${saldoAtual>=0?"#14532d":"#7f1d1d"};border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:14px;font-weight:700;">💰 Saldo final</span>
+      <span style="font-size:16px;font-weight:800;color:${saldoAtual>=0?"#4ade80":"#f87171"};">${formatBRL(saldoAtual)}</span>
+    </div>
+  `;
+
+  const abaJogadoresHTML=`
+    <div style="background:#0a0f1c;border:1px solid #1f2d3d;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+      <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;">Situação — ${MESES[mes]}/${ano}</div>
+      ${data.jogadores.length===0?`<div style="font-size:13px;color:#475569;text-align:center;padding:10px 0;">Nenhum jogador cadastrado</div>`:""}
+      ${data.jogadores.map(j=>{
+        const s=saldoJogadorMes(j.id,ano,mes);
+        const pagou=txMes.some(t=>t.jogadorId===j.id&&t.tipo==="geral");
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #1f2d3d;">
+          <span style="font-size:14px;font-weight:700;color:${pagou?"#e8edf5":"#f87171"};">${j.nome}</span>
+          <span style="font-size:13px;font-weight:700;color:${!pagou?"#f87171":s>=0?"#4ade80":"#f87171"};">${!pagou?"🔴 Pendente":s>=0?"✅ "+formatBRL(s):"❌ "+formatBRL(s)}</span>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+
+  // Compartilhar
+  const linhasResumo=buildLinhasResumo(txMes,totalEntradas,totalSaidas,saldoAtual);
+  const linhasJogadores=buildLinhasJogadores(txMes);
+
+  openModal(`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div style="font-size:18px;font-weight:800;">📋 Prestação de Contas</div>
+      <button class="btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="closeModal()">✕</button>
+    </div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:12px;text-align:center;font-weight:600;">${MESES[mes]} de ${ano} — ${data.config.nomeGrupo}</div>
+    <div style="display:flex;gap:6px;margin-bottom:16px;background:#0a0f1c;border-radius:10px;padding:4px;">
+      <button onclick="renderPrestacao('resumo')" style="flex:1;padding:8px;border-radius:8px;border:none;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;background:${abaPC==="resumo"?"#1a2740":"transparent"};color:${abaPC==="resumo"?"#22c55e":"#64748b"};">📊 Resumo</button>
+      <button onclick="renderPrestacao('jogadores')" style="flex:1;padding:8px;border-radius:8px;border:none;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;background:${abaPC==="jogadores"?"#1a2740":"transparent"};color:${abaPC==="jogadores"?"#22c55e":"#64748b"};">👥 Jogadores</button>
+    </div>
+    ${abaPC==="resumo"?abaResumoHTML:abaJogadoresHTML}
+    <div style="font-size:12px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;">📤 Compartilhar como</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+      <button onclick="compartilharTexto('${abaPC}')" style="background:#0a0f1c;border:1px solid #22c55e33;border-radius:12px;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:#4ade80;font-family:inherit;font-weight:700;font-size:12px;">
+        <span style="font-size:26px;">💬</span>Texto
+      </button>
+      <button onclick="compartilharImagem('${abaPC}')" style="background:#0a0f1c;border:1px solid #818cf833;border-radius:12px;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:#818cf8;font-family:inherit;font-weight:700;font-size:12px;">
+        <span style="font-size:26px;">🖼️</span>Imagem
+      </button>
+      <button onclick="compartilharPDF('${abaPC}')" style="background:#0a0f1c;border:1px solid #f8717133;border-radius:12px;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:#f87171;font-family:inherit;font-weight:700;font-size:12px;">
+        <span style="font-size:26px;">📄</span>PDF
+      </button>
+    </div>
+  `);
+}
+
+function buildLinhasResumo(txMes,totalEntradas,totalSaidas,saldoAtual){
+  const mensalidadeVal=txMes.filter(t=>t.tipo==="geral").reduce((s,t)=>s+t.valor,0);
+  const amareloVal=txMes.filter(t=>t.tipo==="cartao_amarelo").reduce((s,t)=>s+t.valor,0);
+  const amareloQtd=amareloVal>0?Math.round(amareloVal/(data.config.valorAmarelo||5)):0;
+  const vermelhoVal=txMes.filter(t=>t.tipo==="cartao_vermelho").reduce((s,t)=>s+t.valor,0);
+  const vermelhoQtd=vermelhoVal>0?Math.round(vermelhoVal/(data.config.valorVermelho||10)):0;
+  const sobraVal=txMes.filter(t=>t.tipo==="sobra").reduce((s,t)=>s+t.valor,0);
+  const saidas=txMes.filter(t=>t.tipo==="saida");
+  return [
+    `📋 PRESTAÇÃO DE CONTAS`,
+    `${data.config.nomeGrupo} — ${MESES[mes]}/${ano}`,``,
+    `💰 ENTRADAS`,
+    mensalidadeVal>0?`💚 Mensalidades do mês de ${MESES[mes]}: ${formatBRL(mensalidadeVal)}`:null,
+    amareloVal>0?`🟡 ${amareloQtd===1?"Cartão Amarelo":"Cartões Amarelos"} (${amareloQtd}x): ${formatBRL(amareloVal)}`:null,
+    vermelhoVal>0?`🔴 ${vermelhoQtd===1?"Cartão Vermelho":"Cartões Vermelhos"} (${vermelhoQtd}x): ${formatBRL(vermelhoVal)}`:null,
+    sobraVal>0?`🔄 Sobra mês anterior: ${formatBRL(sobraVal)}`:null,
+    `Total entradas: ${formatBRL(totalEntradas)}`,``,
+    saidas.length>0?`🔴 SAÍDAS`:null,
+    ...saidas.map(t=>`• ${t.descricao}: ${formatBRL(t.valor)}`),
+    saidas.length>0?`Total saídas: ${formatBRL(totalSaidas)}`:null,
+    saidas.length>0?``:null,
+    `💵 SALDO FINAL: ${formatBRL(saldoAtual)}`,
+  ].filter(l=>l!==null).join("\n");
+}
+
+function buildLinhasJogadores(txMes){
+  return [
+    `👥 SITUAÇÃO DOS JOGADORES`,
+    `${data.config.nomeGrupo} — ${MESES[mes]}/${ano}`,``,
+    ...data.jogadores.map(j=>{
+      const s=saldoJogadorMes(j.id,ano,mes);
+      const pagou=txMes.some(t=>t.jogadorId===j.id&&t.tipo==="geral");
+      return `${j.nome}: ${!pagou?"🔴 Pendente":s>=0?"✅ "+formatBRL(s):"❌ "+formatBRL(s)}`;
+    }),
+  ].join("\n");
+}
+
+function compartilharTexto(abaPC){
+  const txMes=transacoesMes(ano,mes);
+  const totalEntradas=txMes.filter(t=>t.tipo!=="saida").reduce((s,t)=>s+t.valor,0);
+  const totalSaidas=txMes.filter(t=>t.tipo==="saida").reduce((s,t)=>s+t.valor,0);
+  const saldoAtual=totalEntradas-totalSaidas;
+  const texto=abaPC==="jogadores"?buildLinhasJogadores(txMes):buildLinhasResumo(txMes,totalEntradas,totalSaidas,saldoAtual);
+  if(navigator.share)navigator.share({title:`Baba ${MESES[mes]}/${ano}`,text:texto}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(texto).then(()=>{showToast("Copiado! 📋");closeModal();});
+}
+
+function compartilharImagem(abaPC){
+  const txMes=transacoesMes(ano,mes);
+  const totalEntradas=txMes.filter(t=>t.tipo!=="saida").reduce((s,t)=>s+t.valor,0);
+  const totalSaidas=txMes.filter(t=>t.tipo==="saida").reduce((s,t)=>s+t.valor,0);
+  const saldoAtual=totalEntradas-totalSaidas;
+  const linhas=abaPC==="jogadores"?buildLinhasJogadores(txMes):buildLinhasResumo(txMes,totalEntradas,totalSaidas,saldoAtual);
+  const canvas=document.createElement("canvas");
+  const dpr=window.devicePixelRatio||1;
+  const W=420,pad=28,lineH=26,fontSize=14;
+  const rows=linhas.split("\n");
+  canvas.width=W*dpr; canvas.height=(pad*2+rows.length*lineH+40)*dpr;
+  const ctx=canvas.getContext("2d");
+  ctx.scale(dpr,dpr);
+  ctx.fillStyle="#0d1424"; ctx.fillRect(0,0,W,canvas.height/dpr);
+  ctx.fillStyle="#111827"; ctx.fillRect(0,0,W,50);
+  ctx.fillStyle="#22c55e"; ctx.font=`bold 15px sans-serif`;
+  ctx.fillText("⚽ "+data.config.nomeGrupo,pad,32);
+  ctx.fillStyle="#64748b"; ctx.font=`11px sans-serif`;
+  ctx.fillText(MESES[mes]+" / "+ano,W-pad-60,32);
+  let y=70;
+  rows.forEach(row=>{
+    if(row.startsWith("📋")||row.includes(data.config.nomeGrupo+" —"))return;
+    if(row===""){y+=lineH/2;return;}
+    if(row.includes("ENTRADAS")||row.includes("SAÍDAS")||row.includes("SITUAÇÃO")){ctx.fillStyle="#94a3b8";ctx.font=`bold ${fontSize-1}px sans-serif`;}
+    else if(row.includes("SALDO FINAL")){ctx.fillStyle=saldoAtual>=0?"#4ade80":"#f87171";ctx.font=`bold ${fontSize+1}px sans-serif`;}
+    else if(row.includes("Total entradas")){ctx.fillStyle="#4ade80";ctx.font=`bold ${fontSize}px sans-serif`;}
+    else if(row.includes("Total saídas")){ctx.fillStyle="#f87171";ctx.font=`bold ${fontSize}px sans-serif`;}
+    else if(row.includes("✅")){ctx.fillStyle="#4ade80";ctx.font=`${fontSize}px sans-serif`;}
+    else if(row.includes("🔴 Pendente")||row.includes("❌")){ctx.fillStyle="#f87171";ctx.font=`${fontSize}px sans-serif`;}
+    else if(row.includes("🟡")){ctx.fillStyle="#eab308";ctx.font=`${fontSize}px sans-serif`;}
+    else if(row.includes("💚")){ctx.fillStyle="#4ade80";ctx.font=`${fontSize}px sans-serif`;}
+    else if(row.includes("🔄")){ctx.fillStyle="#818cf8";ctx.font=`${fontSize}px sans-serif`;}
+    else{ctx.fillStyle="#e8edf5";ctx.font=`${fontSize}px sans-serif`;}
+    ctx.fillText(row,pad,y); y+=lineH;
+  });
+  canvas.toBlob(blob=>{
+    if(!blob)return showToast("Erro ao gerar imagem","err");
+    const file=new File([blob],`baba-${MESES[mes]}-${ano}.png`,{type:"image/png"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:`Baba ${MESES[mes]}/${ano}`}).catch(()=>{});
+    } else {
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url; a.download=`baba-${MESES[mes]}-${ano}.png`; a.click();
+      URL.revokeObjectURL(url);
+      showToast("Imagem baixada! 🖼️");
+    }
+  },"image/png");
+}
+
+function compartilharPDF(abaPC){
+  const txMes=transacoesMes(ano,mes);
+  const totalEntradas=txMes.filter(t=>t.tipo!=="saida").reduce((s,t)=>s+t.valor,0);
+  const totalSaidas=txMes.filter(t=>t.tipo==="saida").reduce((s,t)=>s+t.valor,0);
+  const saldoAtual=totalEntradas-totalSaidas;
+  const linhas=abaPC==="jogadores"?buildLinhasJogadores(txMes):buildLinhasResumo(txMes,totalEntradas,totalSaidas,saldoAtual);
+  const script=document.createElement("script");
+  script.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+  script.onload=()=>{
+    const{jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:"p",unit:"mm",format:"a4"});
+    const rows=linhas.split("\n");
+    let y=20;
+    doc.setFontSize(16);doc.setTextColor(34,197,94);
+    doc.text("⚽ "+data.config.nomeGrupo+" — "+MESES[mes]+"/"+ano,15,y);
+    y+=10;doc.setFontSize(11);
+    rows.forEach(row=>{
+      if(row.startsWith("📋")||row.includes(data.config.nomeGrupo+" —"))return;
+      if(y>270){doc.addPage();y=20;}
+      if(row.includes("SALDO FINAL"))doc.setTextColor(saldoAtual>=0?[34,197,94]:[239,68,68]);
+      else if(row.includes("Total entradas"))doc.setTextColor(34,197,94);
+      else if(row.includes("Total saídas"))doc.setTextColor(239,68,68);
+      else if(row.includes("✅"))doc.setTextColor(34,197,94);
+      else if(row.includes("Pendente")||row.includes("❌"))doc.setTextColor(239,68,68);
+      else doc.setTextColor(60,60,60);
+      doc.text(row||" ",15,y);
+      y+=row===""?4:7;
+    });
+    const pdfBlob=doc.output("blob");
+    const file=new File([pdfBlob],`baba-${MESES[mes]}-${ano}.pdf`,{type:"application/pdf"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:`Baba ${MESES[mes]}/${ano}`}).catch(()=>{});
+    } else {
+      const url=URL.createObjectURL(pdfBlob);
+      const a=document.createElement("a");
+      a.href=url; a.download=`baba-${MESES[mes]}-${ano}.pdf`; a.click();
+      URL.revokeObjectURL(url);
+      showToast("PDF baixado! 📄");
+    }
+  };
+  document.head.appendChild(script);
+}
+
+// ── RENDER ────────────────────────────────────────────────
+function render(){
+  // header
+  document.getElementById("headerNome").textContent=`${data.config.nomeGrupo} ⚽`;
+
+  // mes label
+  document.getElementById("mesLabel").textContent=MESES[mes];
+
+  // ano select
+  const anoSel=document.getElementById("anoSelect");
+  const anos=Array.from({length:7},(_,i)=>agora.getFullYear()-3+i);
+  anoSel.innerHTML=anos.map(a=>`<option value="${a}"${a===ano?"selected":""}>${a}</option>`).join("");
+
+  // content
+  const txMes=transacoesMes(ano,mes);
+  const totalEntradas=txMes.filter(t=>t.tipo!=="saida").reduce((s,t)=>s+t.valor,0);
+  const totalSaidas=txMes.filter(t=>t.tipo==="saida").reduce((s,t)=>s+t.valor,0);
+  const saldoAtual=totalEntradas-totalSaidas;
+
+  const pendentes=data.jogadores.filter(j=>!txMes.some(t=>t.jogadorId===j.id&&t.tipo==="geral"));
+  const inadimplentes=data.jogadores.filter(j=>saldoJogadorMes(j.id,ano,mes)<0&&txMes.some(t=>t.jogadorId===j.id&&t.tipo==="geral"));
+  const emDia=data.jogadores.filter(j=>txMes.some(t=>t.jogadorId===j.id&&t.tipo==="geral")&&saldoJogadorMes(j.id,ano,mes)>=0);
+
+  let html="";
+
+  if(aba==="resumo"){
+    // saldo card
+    html+=`<div class="saldo-card" style="background:${saldoAtual>=0?"#14532d22":"#7f1d1d22"};border:1px solid ${saldoAtual>=0?"#14532d":"#7f1d1d"};">
+      <div style="font-size:11px;color:#94a3b8;font-weight:700;letter-spacing:2px;text-transform:uppercase;">Saldo de ${MESES[mes]}</div>
+      <div style="font-size:34px;font-weight:800;margin-top:4px;color:${saldoAtual>=0?"#4ade80":"#f87171"};">${formatBRL(saldoAtual)}</div>
+      <button onclick="openPrestacao()" style="margin-top:12px;background:#ffffff11;border:1px solid #ffffff22;border-radius:9px;color:#cbd5e1;font-weight:700;font-size:12px;padding:7px 16px;cursor:pointer;font-family:inherit;">
+        📋 Prestação de Contas
+      </button>
+    </div>`;
+
+    // sobra banner
+    const{a:mA,m:mM}=getMesAnt();
+    const sobra=saldoMes(mA,mM);
+    const jaTemSobra=txMes.some(t=>t.tipo==="sobra");
+    if(sobra>0&&!jaTemSobra){
+      html+=`<div style="background:#1e1b4b;border:1px solid #818cf8;border-radius:14px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;">
+        <span style="font-size:26px;">🔄</span>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:13px;color:#a5b4fc;">Sobrou ${formatBRL(sobra)} em ${MESES[mM]}</div>
+          <div style="font-size:11px;color:#6366f8;margin-top:2px;">Clique para transferir para ${MESES[mes]}</div>
+        </div>
+        <button onclick="transferirSobra()" style="background:#818cf8;border:none;border-radius:9px;color:#fff;font-weight:700;font-size:13px;padding:8px 14px;cursor:pointer;font-family:inherit;white-space:nowrap;">Transferir</button>
+      </div>`;
+    }
+
+    // stats grid
+    html+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;">
+      <div class="stat-box"><div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Entradas</div><div style="font-size:18px;font-weight:800;color:#4ade80;margin-top:5px;">${formatBRL(totalEntradas)}</div></div>
+      <div class="stat-box"><div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Saídas</div><div style="font-size:18px;font-weight:800;color:#f87171;margin-top:5px;">${formatBRL(totalSaidas)}</div></div>
+    </div>`;
+
+    // breakdown
+    if(txMes.length>0){
+      const rows=TIPOS_ENTRADA.map(te=>{
+        const total=txMes.filter(t=>t.tipo===te.id).reduce((s,t)=>s+t.valor,0);
+        if(!total)return"";
+        return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:13px;color:#94a3b8;">${te.emoji} ${te.label}</span>
+          <span style="font-size:13px;font-weight:700;color:${te.cor};">${formatBRL(total)}</span>
+        </div>`;
+      }).join("");
+      const saidasRow=totalSaidas>0?`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:13px;color:#94a3b8;">↓ Saídas</span><span style="font-size:13px;font-weight:700;color:#f87171;">-${formatBRL(totalSaidas)}</span></div>`:"";
+      if(rows||saidasRow){
+        html+=`<div style="background:#111827;border:1px solid #1f2d3d;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+          <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Detalhamento</div>
+          ${rows}${saidasRow}
+        </div>`;
+      }
+    }
+
+    // pendentes
+    if(pendentes.length>0){
+      html+=`<div class="section-title" style="color:#f87171;font-size:13px;">🔴 Pendente</div>`;
+      pendentes.forEach(j=>{
+        html+=`<div class="row" style="border-color:#7f1d1d55;">
+          <div class="avatar red">${j.nome[0].toUpperCase()}</div>
+          <div style="flex:1;"><div style="font-weight:700;font-size:14px;color:#f87171;">${j.nome}</div><div style="font-size:11px;color:#f8717199;margin-top:1px;">Mensalidade não paga</div></div>
+          <span class="chip-vermelho">Pendente</span>
+        </div>`;
+      });
+    }
+
+    // inadimplentes
+    if(inadimplentes.length>0){
+      html+=`<div class="section-title" style="color:#f87171;font-size:13px;margin-top:10px;">🚨 Devendo neste mês</div>`;
+      inadimplentes.forEach(j=>{
+        html+=`<div class="row" style="border-color:#7f1d1d55;">
+          <div class="avatar red">${j.nome[0].toUpperCase()}</div>
+          <div style="flex:1;font-weight:700;font-size:14px;">${j.nome}</div>
+          <span class="chip-vermelho">${formatBRL(saldoJogadorMes(j.id,ano,mes))}</span>
+        </div>`;
+      });
+    }
+
+    // em dia
+    if(emDia.length>0){
+      html+=`<div class="section-title" style="color:#4ade80;font-size:13px;margin-top:10px;">✅ Pagou este mês</div>`;
+      emDia.forEach(j=>{
+        html+=`<div class="row" style="border-color:#14532d55;">
+          <div class="avatar">${j.nome[0].toUpperCase()}</div>
+          <div style="flex:1;font-weight:700;font-size:14px;">${j.nome}</div>
+          <span class="chip-verde">${formatBRL(saldoJogadorMes(j.id,ano,mes))}</span>
+        </div>`;
+      });
+    }
+
+    if(txMes.length===0){
+      html+=`<div class="empty"><div class="ico">📅</div><div style="font-weight:700;margin-bottom:5px;">Sem movimentações</div><div style="font-size:13px;">Use os botões abaixo para registrar</div></div>`;
+    }
+  }
+
+  else if(aba==="extrato"){
+    html+=`<div class="section-title">Extrato de ${MESES[mes]} (${txMes.length})</div>`;
+    if(txMes.length===0){
+      html+=`<div class="empty"><div class="ico">💸</div><div style="font-weight:700;margin-bottom:5px;">Sem movimentações</div><div style="font-size:13px;">Nenhuma transação neste mês ainda</div></div>`;
+    }
+    [...txMes].reverse().forEach(t=>{
+      const jogNome=t.jogadorId?nomeJogador(t.jogadorId):null;
+      const cor=corTipo(t.tipo);
+      const emoji=emojiTipo(t.tipo);
+      const tipoLabel=t.tipo!=="saida"?(TIPOS_ENTRADA.find(x=>x.id===t.tipo)?.label||""):"";
+      html+=`<div class="row">
+        <div style="width:36px;height:36px;border-radius:50%;background:${cor}22;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">${emoji}</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:13px;">${t.descricao}</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px;">
+            ${new Date(t.data+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})}
+            ${jogNome?`<span style="color:#22c55e;"> · ${jogNome}</span>`:""}
+            ${t.tipo!=="saida"&&tipoLabel?`<span style="color:${cor};"> · ${tipoLabel}</span>`:""}
+          </div>
+        </div>
+        <span style="font-weight:800;font-size:14px;color:${cor};">${t.tipo==="saida"?"-":"+"} ${formatBRL(t.valor)}</span>
+        <button class="btn-ico" onclick="removerTransacao(${t.id})">🗑</button>
+      </div>`;
+    });
+  }
+
+  else if(aba==="jogadores"){
+    html+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="section-title" style="margin-bottom:0;">Jogadores (${data.jogadores.length})</div>
+      <button class="btn-green" style="padding:7px 14px;font-size:13px;" onclick="openAddJogador()">+ Jogador</button>
+    </div>`;
+    if(data.jogadores.length===0){
+      html+=`<div class="empty"><div class="ico">👥</div><div style="font-weight:700;margin-bottom:5px;">Nenhum jogador ainda</div></div>`;
+    }
+    data.jogadores.forEach(j=>{
+      const s=saldoJogadorMes(j.id,ano,mes);
+      html+=`<div class="row">
+        <div class="avatar${s<0?" red":""}">${j.nome[0].toUpperCase()}</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:14px;">${j.nome}</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px;">${txMes.filter(t=>t.jogadorId===j.id).length} lançamentos em ${MESES[mes]}</div>
+        </div>
+        <span class="${s>=0?"chip-verde":"chip-vermelho"}">${formatBRL(s)}</span>
+        <button class="btn-ico" onclick="removerJogador(${j.id})">🗑</button>
+      </div>`;
+    });
+  }
+
+  document.getElementById("content").innerHTML=html;
+}
+
+function openAddJogador(){
+  openModal(`
+    <div style="font-size:18px;font-weight:800;margin-bottom:16px;">👤 Novo Jogador</div>
+    <div style="margin-bottom:14px;">
+      <label>Nome</label>
+      <input id="inputNomeJogador" placeholder="Ex: João Silva" autofocus onkeydown="if(event.key==='Enter')addJogador()">
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-ghost" style="flex:1;" onclick="closeModal()">Cancelar</button>
+      <button class="btn-green" style="flex:1;" onclick="addJogador()">Adicionar</button>
+    </div>
+  `);
+  setTimeout(()=>document.getElementById("inputNomeJogador")?.focus(),100);
+}
+
+// ── INIT ─────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
